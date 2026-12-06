@@ -16,7 +16,8 @@ val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 
 android {
     namespace = "app.xiaorizi.xiaorizi"
-    compileSdk = flutter.compileSdkVersion
+    // 通知插件要求 compileSdk ≥ 37（只影响编译，不改变支持的安卓版本）
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
