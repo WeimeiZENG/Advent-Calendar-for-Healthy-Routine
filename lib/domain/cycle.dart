@@ -11,7 +11,9 @@ class Cycle {
   Day get end => start.addDays(cycleLength - 1);
 
   /// 周期内的全部 24 天。
-  List<Day> get days => [for (var i = 0; i < cycleLength; i++) start.addDays(i)];
+  List<Day> get days => [
+    for (var i = 0; i < cycleLength; i++) start.addDays(i),
+  ];
 
   bool contains(Day d) => d.compareTo(start) >= 0 && d.compareTo(end) <= 0;
 

@@ -9,12 +9,9 @@ class Day implements Comparable<Day> {
   final int day;
 
   Day(int year, int month, int day)
-      : this._fromDate(DateTime(year, month, day));
+    : this._fromDate(DateTime(year, month, day));
 
-  Day._fromDate(DateTime d)
-      : year = d.year,
-        month = d.month,
-        day = d.day;
+  Day._fromDate(DateTime d) : year = d.year, month = d.month, day = d.day;
 
   /// 某个时刻属于哪一个记录日（考虑凌晨 3 点分界）。
   factory Day.of(DateTime moment) =>
@@ -43,10 +40,11 @@ class Day implements Comparable<Day> {
   Day addDays(int n) => Day(year, month, day + n);
 
   /// 两个记录日相差几天（other 到 this）。
-  int differenceInDays(Day other) =>
-      DateTime.utc(year, month, day)
-          .difference(DateTime.utc(other.year, other.month, other.day))
-          .inDays;
+  int differenceInDays(Day other) => DateTime.utc(
+    year,
+    month,
+    day,
+  ).difference(DateTime.utc(other.year, other.month, other.day)).inDays;
 
   /// 星期几，1 = 周一 … 7 = 周日。
   int get weekday => DateTime(year, month, day).weekday;

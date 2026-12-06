@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xiaorizi/domain/cycle.dart';
 import 'package:xiaorizi/domain/day.dart';
 import 'package:xiaorizi/domain/day_record.dart';
+import 'package:xiaorizi/domain/meal_plan.dart';
 import 'package:xiaorizi/domain/rules.dart';
 
 void main() {
@@ -73,11 +74,29 @@ void main() {
   group('饮食', () {
     const rules = Rules();
     final day = Day(2026, 12, 5);
-    final meals = DayRecord(day: day, breakfast: true, lunch: true, dinner: true);
+    final meals = DayRecord(day: day, eaten: allPortionIds);
 
-    test('三餐都完成才达标', () {
+    test('三餐份数：早餐 2 块，午餐、晚餐各 4 块', () {
+      expect(mealPlan[Meal.breakfast]!.length, 2);
+      expect(mealPlan[Meal.lunch]!.length, 4);
+      expect(mealPlan[Meal.dinner]!.length, 4);
+      expect(allPortionIds.length, 10);
+    });
+    test('所有方块都完成才达标', () {
       expect(rules.dietDone(meals), isTrue);
-      expect(rules.dietDone(meals.copyWith(lunch: false)), isFalse);
+      final missingVeg = meals.togglePortion(mealPlan[Meal.lunch]![2]);
+      expect(rules.dietDone(missingVeg), isFalse);
+      expect(missingVeg.mealDone(Meal.lunch), isFalse);
+      expect(missingVeg.mealDone(Meal.breakfast), isTrue);
+    });
+    test('点两下同一个方块等于撤销', () {
+      final p = mealPlan[Meal.breakfast]![0];
+      final r = DayRecord.empty(day).togglePortion(p);
+      expect(r.isEaten(p), isTrue);
+      expect(r.togglePortion(p).isEaten(p), isFalse);
+    });
+    test('未知的份数标识会被忽略', () {
+      expect(DayRecord(day: day, eaten: {'snack.9'}).eaten, isEmpty);
     });
     test('吃超未补偿不达标，补偿后达标', () {
       final over = meals.copyWith(overeatCount: 2);
@@ -113,8 +132,11 @@ void main() {
       expect(rules.exerciseDone(r), isFalse);
     });
     test('减少吃超份数时，已完成的补偿数随之收回', () {
-      final r = DayRecord(day: day, overeatCount: 2, compensationDone: 2)
-          .copyWith(overeatCount: 1);
+      final r = DayRecord(
+        day: day,
+        overeatCount: 2,
+        compensationDone: 2,
+      ).copyWith(overeatCount: 1);
       expect(r.compensationDone, 1);
     });
     test('吃超份数不会小于 0', () {
@@ -122,14 +144,22 @@ void main() {
     });
     test('周一、周三默认肌肉训练，其余默认有氧', () {
       // 2026-12-07 是周一
-      expect(DayRecord.empty(Day(2026, 12, 7)).baseExerciseType,
-          ExerciseType.muscle);
-      expect(DayRecord.empty(Day(2026, 12, 8)).baseExerciseType,
-          ExerciseType.aerobic);
-      expect(DayRecord.empty(Day(2026, 12, 9)).baseExerciseType,
-          ExerciseType.muscle);
-      expect(DayRecord.empty(Day(2026, 12, 6)).baseExerciseType,
-          ExerciseType.aerobic);
+      expect(
+        DayRecord.empty(Day(2026, 12, 7)).baseExerciseType,
+        ExerciseType.muscle,
+      );
+      expect(
+        DayRecord.empty(Day(2026, 12, 8)).baseExerciseType,
+        ExerciseType.aerobic,
+      );
+      expect(
+        DayRecord.empty(Day(2026, 12, 9)).baseExerciseType,
+        ExerciseType.muscle,
+      );
+      expect(
+        DayRecord.empty(Day(2026, 12, 6)).baseExerciseType,
+        ExerciseType.aerobic,
+      );
     });
     test('用户可以切换基础方块类型', () {
       final r = DayRecord.empty(Day(2026, 12, 7))
@@ -146,9 +176,7 @@ void main() {
       final r = DayRecord(
         day: day,
         bedtime: DateTime(2026, 12, 5, 21, 45),
-        breakfast: true,
-        lunch: true,
-        dinner: true,
+        eaten: allPortionIds,
         noSugar: true,
         baseExerciseDone: true,
       );
@@ -158,8 +186,7 @@ void main() {
     test('列出未完成项', () {
       final r = DayRecord(day: day, noSugar: true);
       expect(rules.doneHabits(r), {Habit.noSugar});
-      expect(rules.missingHabits(r),
-          [Habit.sleep, Habit.diet, Habit.exercise]);
+      expect(rules.missingHabits(r), [Habit.sleep, Habit.diet, Habit.exercise]);
     });
   });
 
@@ -169,7 +196,7 @@ void main() {
         day: Day(2026, 12, 5),
         bedtime: DateTime(2026, 12, 5, 21, 45),
         wakeTime: DateTime(2026, 12, 6, 6, 10),
-        breakfast: true,
+        eaten: {'breakfast.0', 'lunch.2'},
         noSugar: true,
         overeatCount: 2,
         baseExerciseChoice: ExerciseType.muscle,
