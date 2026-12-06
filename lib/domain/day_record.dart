@@ -1,0 +1,122 @@
+import 'day.dart';
+
+/// 基础运动方块的类型。
+enum ExerciseType { muscle, aerobic }
+
+/// 周一、周三默认肌肉训练，其他日子默认有氧。
+ExerciseType defaultExerciseFor(Day day) =>
+    (day.weekday == DateTime.monday || day.weekday == DateTime.wednesday)
+        ? ExerciseType.muscle
+        : ExerciseType.aerobic;
+
+/// 一个记录日的全部打卡数据。不可变，修改时用 copyWith 生成新对象。
+class DayRecord {
+  final Day day;
+
+  // 睡眠
+  final DateTime? bedtime;
+  final DateTime? wakeTime;
+
+  // 饮食
+  final bool breakfast;
+  final bool lunch;
+  final bool dinner;
+  final bool noSugar;
+
+  /// 吃超的份数，每份对应一个「有氧 30 分钟」补偿方块。
+  final int overeatCount;
+
+  // 运动
+  /// 用户为基础方块选择的类型；null 表示使用当天默认类型。
+  final ExerciseType? baseExerciseChoice;
+  final bool baseExerciseDone;
+
+  /// 已完成的补偿方块数量（不会超过 overeatCount）。
+  final int compensationDone;
+
+  DayRecord({
+    required this.day,
+    this.bedtime,
+    this.wakeTime,
+    this.breakfast = false,
+    this.lunch = false,
+    this.dinner = false,
+    this.noSugar = false,
+    int overeatCount = 0,
+    this.baseExerciseChoice,
+    this.baseExerciseDone = false,
+    int compensationDone = 0,
+  })  : overeatCount = overeatCount < 0 ? 0 : overeatCount,
+        compensationDone = compensationDone.clamp(
+            0, overeatCount < 0 ? 0 : overeatCount);
+
+  factory DayRecord.empty(Day day) => DayRecord(day: day);
+
+  ExerciseType get baseExerciseType =>
+      baseExerciseChoice ?? defaultExerciseFor(day);
+
+  /// 运动栏一共几个方块：1 个基础 + 每吃超 1 份 1 个补偿。
+  int get exerciseTileCount => 1 + overeatCount;
+
+  DayRecord copyWith({
+    DateTime? Function()? bedtime,
+    DateTime? Function()? wakeTime,
+    bool? breakfast,
+    bool? lunch,
+    bool? dinner,
+    bool? noSugar,
+    int? overeatCount,
+    ExerciseType? Function()? baseExerciseChoice,
+    bool? baseExerciseDone,
+    int? compensationDone,
+  }) =>
+      DayRecord(
+        day: day,
+        bedtime: bedtime != null ? bedtime() : this.bedtime,
+        wakeTime: wakeTime != null ? wakeTime() : this.wakeTime,
+        breakfast: breakfast ?? this.breakfast,
+        lunch: lunch ?? this.lunch,
+        dinner: dinner ?? this.dinner,
+        noSugar: noSugar ?? this.noSugar,
+        overeatCount: overeatCount ?? this.overeatCount,
+        baseExerciseChoice: baseExerciseChoice != null
+            ? baseExerciseChoice()
+            : this.baseExerciseChoice,
+        baseExerciseDone: baseExerciseDone ?? this.baseExerciseDone,
+        compensationDone: compensationDone ?? this.compensationDone,
+      );
+
+  Map<String, Object?> toJson() => {
+        'day': day.key,
+        'bedtime': bedtime?.toIso8601String(),
+        'wakeTime': wakeTime?.toIso8601String(),
+        'breakfast': breakfast,
+        'lunch': lunch,
+        'dinner': dinner,
+        'noSugar': noSugar,
+        'overeatCount': overeatCount,
+        'baseExerciseChoice': baseExerciseChoice?.name,
+        'baseExerciseDone': baseExerciseDone,
+        'compensationDone': compensationDone,
+      };
+
+  factory DayRecord.fromJson(Map<String, Object?> json) {
+    DateTime? time(String k) =>
+        json[k] == null ? null : DateTime.parse(json[k] as String);
+    final choice = json['baseExerciseChoice'] as String?;
+    return DayRecord(
+      day: Day.parse(json['day'] as String),
+      bedtime: time('bedtime'),
+      wakeTime: time('wakeTime'),
+      breakfast: json['breakfast'] as bool? ?? false,
+      lunch: json['lunch'] as bool? ?? false,
+      dinner: json['dinner'] as bool? ?? false,
+      noSugar: json['noSugar'] as bool? ?? false,
+      overeatCount: json['overeatCount'] as int? ?? 0,
+      baseExerciseChoice:
+          choice == null ? null : ExerciseType.values.byName(choice),
+      baseExerciseDone: json['baseExerciseDone'] as bool? ?? false,
+      compensationDone: json['compensationDone'] as int? ?? 0,
+    );
+  }
+}
