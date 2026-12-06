@@ -3,6 +3,7 @@
 一个 24 天习惯打卡 App：睡眠、饮食、运动、戒糖，每天点一下方块完成任务，用日历的颜色看到每天的完成情况。
 
 - 需求文档：[docs/requirements.md](docs/requirements.md)
+- 签名密钥说明：[docs/signing.md](docs/signing.md)
 - 技术：Flutter（Android，将来可以出 iOS）
 
 ## 下载安装
