@@ -1,43 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <!-- 小日子原创吉祥物「小日」：圆滚滚的暖黄色团子，头顶一棵小芽 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
+  <!-- 小日子吉祥物「小日」：圆滚滚的黄色小河马女孩，戴圣诞帽、穿绿色裙子 -->
   <defs>
-    <radialGradient id="body" cx="40%" cy="32%" r="75%">
-      <stop offset="0" stop-color="#FFE99A"/>
-      <stop offset="0.55" stop-color="#FFC93C"/>
-      <stop offset="1" stop-color="#F2A516"/>
+    <radialGradient id="body" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#FFE98A"/>
+      <stop offset="0.6" stop-color="#FFCB2E"/>
+      <stop offset="1" stop-color="#F3AA12"/>
     </radialGradient>
-    <radialGradient id="belly" cx="50%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#FFF6D8"/>
-      <stop offset="1" stop-color="#FFE3A0"/>
+    <radialGradient id="muzzle" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#FFC24A"/>
+      <stop offset="1" stop-color="#F59E1B"/>
     </radialGradient>
-    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#B5E86B"/>
-      <stop offset="1" stop-color="#6CBF3A"/>
+    <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7AD27A"/>
+      <stop offset="1" stop-color="#3E9F4E"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#E5383B"/>
+      <stop offset="1" stop-color="#FF6B6B"/>
     </linearGradient>
   </defs>
-  <!-- 地面阴影 -->
-  <ellipse cx="100" cy="184" rx="58" ry="8" fill="#E8A33A" opacity="0.25"/>
-  <!-- 小芽 -->
-  <path d="M100 52 C100 40 100 34 101 28" stroke="#6CBF3A" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <path d="M101 32 C88 16 70 20 68 30 C80 38 94 38 101 32 Z" fill="url(#leaf)"/>
-  <path d="M101 30 C110 12 130 12 134 22 C124 32 108 34 101 30 Z" fill="url(#leaf)"/>
-  <!-- 身体 -->
-  <path d="M100 48 C150 48 172 88 170 124 C168 160 140 180 100 180 C60 180 32 160 30 124 C28 88 50 48 100 48 Z" fill="url(#body)"/>
-  <!-- 小耳朵 -->
-  <ellipse cx="52" cy="76" rx="12" ry="9" transform="rotate(-35 52 76)" fill="#F7B52C"/>
-  <ellipse cx="148" cy="76" rx="12" ry="9" transform="rotate(35 148 76)" fill="#F7B52C"/>
-  <!-- 肚皮 -->
-  <ellipse cx="100" cy="140" rx="44" ry="34" fill="url(#belly)" opacity="0.9"/>
+
+  <ellipse cx="120" cy="248" rx="70" ry="9" fill="#E8A33A" opacity="0.25"/>
+
+  <!-- 脚 -->
+  <ellipse cx="97" cy="237" rx="19" ry="11" fill="#F2B12A"/>
+  <ellipse cx="143" cy="237" rx="19" ry="11" fill="#F2B12A"/>
+
+  <!-- 手臂 -->
+  <ellipse cx="68" cy="178" rx="13" ry="24" transform="rotate(20 68 178)" fill="#F7BD2C"/>
+  <ellipse cx="172" cy="178" rx="13" ry="24" transform="rotate(-20 172 178)" fill="#F7BD2C"/>
+
+  <!-- 绿色裙子 -->
+  <path d="M80 148 Q120 138 160 148 L184 226 Q120 244 56 226 Z" fill="url(#dress)"/>
+  <path d="M56 226 Q120 244 184 226 L182 219 Q120 236 58 219 Z" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="100" cy="186" r="4" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="138" cy="176" r="4" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="122" cy="206" r="4" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="156" cy="204" r="4" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="84" cy="210" r="4" fill="#FFFFFF" opacity="0.8"/>
+  <!-- 白色小圆领 -->
+  <path d="M120 152 Q104 168 88 154 Q102 144 120 150 Z" fill="#FFFFFF"/>
+  <path d="M120 152 Q136 168 152 154 Q138 144 120 150 Z" fill="#FFFFFF"/>
+  <circle cx="120" cy="158" r="5" fill="#E5383B"/>
+
+  <!-- 头 -->
+  <ellipse cx="120" cy="102" rx="80" ry="66" fill="url(#body)"/>
+  <!-- 右耳 -->
+  <ellipse cx="186" cy="60" rx="13" ry="10" transform="rotate(35 186 60)" fill="#F3AE1E"/>
   <!-- 高光 -->
-  <ellipse cx="72" cy="78" rx="16" ry="9" transform="rotate(-25 72 78)" fill="#FFFFFF" opacity="0.45"/>
+  <ellipse cx="76" cy="84" rx="15" ry="8" transform="rotate(-25 76 84)" fill="#FFFFFF" opacity="0.4"/>
+
+  <!-- 嘴部（大大的河马嘴巴） -->
+  <ellipse cx="120" cy="128" rx="54" ry="34" fill="url(#muzzle)"/>
+  <ellipse cx="104" cy="116" rx="3.5" ry="2.5" fill="#B86A0E"/>
+  <ellipse cx="136" cy="116" rx="3.5" ry="2.5" fill="#B86A0E"/>
+  <path d="M106 138 Q120 149 134 138" stroke="#5A3410" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
   <!-- 眼睛 -->
-  <ellipse cx="78" cy="106" rx="7.5" ry="9" fill="#3B2A1A"/>
-  <ellipse cx="122" cy="106" rx="7.5" ry="9" fill="#3B2A1A"/>
-  <circle cx="80.5" cy="102.5" r="2.8" fill="#FFFFFF"/>
-  <circle cx="124.5" cy="102.5" r="2.8" fill="#FFFFFF"/>
+  <ellipse cx="88" cy="92" rx="8" ry="9.5" fill="#2E1F12"/>
+  <ellipse cx="152" cy="92" rx="8" ry="9.5" fill="#2E1F12"/>
+  <circle cx="91" cy="88" r="3" fill="#FFFFFF"/>
+  <circle cx="155" cy="88" r="3" fill="#FFFFFF"/>
   <!-- 腮红 -->
-  <ellipse cx="62" cy="122" rx="10" ry="6" fill="#FF9A7A" opacity="0.55"/>
-  <ellipse cx="138" cy="122" rx="10" ry="6" fill="#FF9A7A" opacity="0.55"/>
-  <!-- 嘴巴 -->
-  <path d="M92 120 Q100 127 108 120" stroke="#3B2A1A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="62" cy="114" rx="11" ry="6.5" fill="#FF7F7F" opacity="0.5"/>
+  <ellipse cx="178" cy="114" rx="11" ry="6.5" fill="#FF7F7F" opacity="0.5"/>
+
+  <!-- 圣诞帽 -->
+  <path d="M58 56 Q92 0 168 6 Q200 10 214 34 Q192 30 180 52 Z" fill="url(#hat)"/>
+  <path d="M150 12 Q176 6 196 22" stroke="#FFFFFF" stroke-width="3" opacity="0.35" fill="none" stroke-linecap="round"/>
+  <rect x="50" y="44" width="140" height="24" rx="12" transform="rotate(-8 120 56)" fill="#FFFFFF"/>
+  <circle cx="214" cy="36" r="13" fill="#FFFFFF"/>
 </svg>
