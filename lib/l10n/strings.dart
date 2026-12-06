@@ -56,6 +56,8 @@ class AppStrings {
   String formatDay(Day d) => _en
       ? '${weekdays[d.weekday - 1]}, ${monthDay(d)}'
       : '${monthDay(d)} ${weekdays[d.weekday - 1]}';
+  String monthDayOf(DateTime t) =>
+      _en ? '${_months[t.month - 1]} ${t.day}' : '${t.month}月${t.day}日';
   String range(Day a, Day b) => '${monthDay(a)} ～ ${monthDay(b)}';
 
   String habit(Habit h) => switch (h) {
@@ -195,6 +197,29 @@ class AppStrings {
         '· Tap a recorded sleep time to change it.\n'
         '· Each extra portion adds a 30-min cardio make-up task.',
   );
+
+  // ---------- 提醒诊断 ----------
+  String get diagnostics => _t('提醒诊断', 'Reminder check');
+  String get diagInit => _t('提醒功能启动', 'Reminder service');
+  String get diagPermission => _t('通知权限', 'Notification permission');
+  String get diagExact => _t('准时提醒（闹钟和提醒权限）', 'Exact alarms permission');
+  String get diagExactFix => _t('去允许', 'Allow');
+  String get diagPending => _t('已安排的提醒', 'Scheduled reminders');
+  String get diagNext => _t('下一次提醒', 'Next reminder');
+  String get diagTimezone => _t('时区', 'Time zone');
+  String get diagError => _t('最近的错误', 'Last error');
+  String get diagRefresh => _t('刷新', 'Refresh');
+  String get diagTestNow => _t('立即发送测试通知', 'Send a test now');
+  String get diagTestLater => _t('1 分钟后测试', 'Test in 1 minute');
+  String get diagTestLaterHint =>
+      _t('已安排：请锁屏等 1 分钟', 'Scheduled: lock your phone and wait 1 minute');
+  String get diagTestSent => _t('已发送，看看通知栏', 'Sent. Check your notifications');
+  String pendingCount(int n) => _t('$n 条', '$n');
+  String get yes => _t('正常', 'OK');
+  String get no => _t('未开启', 'Off');
+  String get unknown => _t('未知', 'Unknown');
+  String get testNotificationBody =>
+      _t('这是一条测试通知：提醒功能正常 ✅', 'Test notification: reminders are working ✅');
 
   // ---------- 通知 ----------
   String get notificationChannel => _t('每晚提醒', 'Nightly reminder');

@@ -4,6 +4,7 @@ import '../data/app_store.dart';
 import '../domain/day.dart';
 import '../domain/summary.dart';
 import '../l10n/strings.dart';
+import '../services/reminders.dart';
 import 'calendar_page.dart';
 import 'day_page.dart';
 import 'settings_page.dart';
@@ -14,16 +15,10 @@ import 'widgets.dart';
 class HomeShell extends StatefulWidget {
   final AppStore store;
 
-  /// App 回到前台时调用（例如重新安排提醒）。
-  final VoidCallback? onResume;
-  final Future<bool> Function()? requestNotificationPermission;
+  /// 提醒服务（测试时为 null）。
+  final ReminderService? reminders;
 
-  const HomeShell({
-    super.key,
-    required this.store,
-    this.onResume,
-    this.requestNotificationPermission,
-  });
+  const HomeShell({super.key, required this.store, this.reminders});
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -49,7 +44,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       setState(() {});
-      widget.onResume?.call();
+      widget.reminders?.reschedule(widget.store);
     }
   }
 
@@ -73,11 +68,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               children: [
                 TodayPage(store: widget.store),
                 CalendarPage(store: widget.store),
-                SettingsPage(
-                  store: widget.store,
-                  requestNotificationPermission:
-                      widget.requestNotificationPermission,
-                ),
+                SettingsPage(store: widget.store, reminders: widget.reminders),
               ],
             ),
           ),

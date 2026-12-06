@@ -5,20 +5,18 @@ import '../domain/day.dart';
 import '../domain/rules.dart';
 import '../domain/settings.dart';
 import '../l10n/strings.dart';
+import '../services/reminders.dart';
+import 'reminder_diagnostics.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 class SettingsPage extends StatelessWidget {
   final AppStore store;
 
-  /// 打开提醒时请求通知权限；返回是否允许。
-  final Future<bool> Function()? requestNotificationPermission;
+  /// 提醒服务（测试时为 null）。
+  final ReminderService? reminders;
 
-  const SettingsPage({
-    super.key,
-    required this.store,
-    this.requestNotificationPermission,
-  });
+  const SettingsPage({super.key, required this.store, this.reminders});
 
   @override
   Widget build(BuildContext context) {
@@ -78,8 +76,8 @@ class SettingsPage extends StatelessWidget {
                     await store.updateSettings(
                       settings.copyWith(reminderEnabled: on),
                     );
-                    if (on && requestNotificationPermission != null) {
-                      final ok = await requestNotificationPermission!();
+                    if (on && reminders != null) {
+                      final ok = await reminders!.requestPermission();
                       if (!ok && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(s.notificationDenied)),
@@ -123,6 +121,8 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
+        if (reminders != null && settings.reminderEnabled)
+          ReminderDiagnostics(reminders: reminders!),
         SectionCard(
           icon: '📅',
           title: s.cycleSection,

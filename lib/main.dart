@@ -38,13 +38,7 @@ class XiaoriziApp extends StatelessWidget {
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) =>
               StringsScope(strings: strings, child: child!),
-          home: HomeShell(
-            store: store,
-            onResume: reminders == null
-                ? null
-                : () => reminders!.reschedule(store),
-            requestNotificationPermission: reminders?.requestPermission,
-          ),
+          home: HomeShell(store: store, reminders: reminders),
         );
       },
     );
