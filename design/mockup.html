@@ -1,0 +1,86 @@
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"WenQuanYi Zen Hei",sans-serif;background:#eee}
+.phone{width:390px;height:844px;background:linear-gradient(#FFF6E3,#FFEFD0);padding:18px 16px;overflow:hidden;position:relative}
+.top{display:flex;align-items:center;gap:10px}
+.top .m{width:58px;height:58px}
+.title{font-size:30px;font-weight:900;color:#FF9F1C;text-shadow:0 3px 0 #F28C00,0 5px 10px rgba(242,140,0,.35);letter-spacing:2px}
+.sub{font-size:13px;color:#B07A2A;margin-top:2px}
+.pill{margin-left:auto;background:#fff;border-radius:20px;padding:6px 12px;font-size:14px;color:#F28C00;font-weight:900;box-shadow:0 3px 0 #FFD58A}
+.card{background:rgba(255,255,255,.85);border-radius:24px;padding:12px 14px 14px;margin-top:12px;box-shadow:0 4px 0 #FFE0A6,0 8px 18px rgba(240,170,60,.15)}
+.h{font-size:16px;font-weight:900;color:#7A4E14;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.h .ok{margin-left:auto;font-size:12px;color:#fff;background:#FFB627;border-radius:10px;padding:2px 8px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.tile{flex:1;min-width:0;border-radius:18px;padding:10px 6px 8px;text-align:center;font-size:13px;font-weight:900;position:relative}
+.tile .e{font-size:24px;display:block;margin-bottom:2px}
+.tile small{display:block;font-size:10px;font-weight:400;opacity:.8;margin-top:2px}
+.todo{background:#fff;border:2.5px dashed var(--c);color:var(--d)}
+.done{background:var(--c);color:#fff;box-shadow:0 4px 0 var(--d)}
+.done:after{content:"✓";position:absolute;top:-6px;right:-4px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--d);font-size:13px;line-height:20px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.sleep{--c:#7EC8F2;--d:#3E9BD1}.diet{--c:#8ED46B;--d:#5AAE37}.ex{--c:#FFA94D;--d:#E8801A}.sugar{--c:#FF9EBB;--d:#E8648D}
+.plus{background:#FFF3DC;border-radius:16px;padding:8px;font-size:13px;color:#B07A2A;text-align:center;margin-top:9px;font-weight:900}
+.nav{position:absolute;left:16px;right:16px;bottom:14px;background:#fff;border-radius:26px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 4px 0 #FFE0A6}
+.nav div{font-size:12px;color:#C9A36A;text-align:center;font-weight:900}.nav .on{color:#F28C00}
+.nav span{font-size:22px;display:block}
+</style></head><body><div class="phone">
+<div class="top"><div class="m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- 小日子原创吉祥物「小日」：圆滚滚的暖黄色团子，头顶一棵小芽 -->
+  <defs>
+    <radialGradient id="body" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#FFE99A"/>
+      <stop offset="0.55" stop-color="#FFC93C"/>
+      <stop offset="1" stop-color="#F2A516"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="50%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFF6D8"/>
+      <stop offset="1" stop-color="#FFE3A0"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B5E86B"/>
+      <stop offset="1" stop-color="#6CBF3A"/>
+    </linearGradient>
+  </defs>
+  <!-- 地面阴影 -->
+  <ellipse cx="100" cy="184" rx="58" ry="8" fill="#E8A33A" opacity="0.25"/>
+  <!-- 小芽 -->
+  <path d="M100 52 C100 40 100 34 101 28" stroke="#6CBF3A" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M101 32 C88 16 70 20 68 30 C80 38 94 38 101 32 Z" fill="url(#leaf)"/>
+  <path d="M101 30 C110 12 130 12 134 22 C124 32 108 34 101 30 Z" fill="url(#leaf)"/>
+  <!-- 身体 -->
+  <path d="M100 48 C150 48 172 88 170 124 C168 160 140 180 100 180 C60 180 32 160 30 124 C28 88 50 48 100 48 Z" fill="url(#body)"/>
+  <!-- 小耳朵 -->
+  <ellipse cx="52" cy="76" rx="12" ry="9" transform="rotate(-35 52 76)" fill="#F7B52C"/>
+  <ellipse cx="148" cy="76" rx="12" ry="9" transform="rotate(35 148 76)" fill="#F7B52C"/>
+  <!-- 肚皮 -->
+  <ellipse cx="100" cy="140" rx="44" ry="34" fill="url(#belly)" opacity="0.9"/>
+  <!-- 高光 -->
+  <ellipse cx="72" cy="78" rx="16" ry="9" transform="rotate(-25 72 78)" fill="#FFFFFF" opacity="0.45"/>
+  <!-- 眼睛 -->
+  <ellipse cx="78" cy="106" rx="7.5" ry="9" fill="#3B2A1A"/>
+  <ellipse cx="122" cy="106" rx="7.5" ry="9" fill="#3B2A1A"/>
+  <circle cx="80.5" cy="102.5" r="2.8" fill="#FFFFFF"/>
+  <circle cx="124.5" cy="102.5" r="2.8" fill="#FFFFFF"/>
+  <!-- 腮红 -->
+  <ellipse cx="62" cy="122" rx="10" ry="6" fill="#FF9A7A" opacity="0.55"/>
+  <ellipse cx="138" cy="122" rx="10" ry="6" fill="#FF9A7A" opacity="0.55"/>
+  <!-- 嘴巴 -->
+  <path d="M92 120 Q100 127 108 120" stroke="#3B2A1A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+</svg></div><div><div class="title">小日子</div><div class="sub">12月6日 周日 · 加油鸭</div></div><div class="pill">第 1/24 天</div></div>
+
+<div class="card"><div class="h">🌙 睡眠<span class="ok">已达标</span></div>
+<div class="row"><div class="tile sleep done"><span class="e">😴</span>我去睡了<small>21:48</small></div>
+<div class="tile sleep todo"><span class="e">☀️</span>我起床了<small>点一下记录</small></div></div></div>
+
+<div class="card"><div class="h">🍱 饮食</div>
+<div class="row"><div class="tile diet done"><span class="e">🍳</span>早餐<small>蛋白2·碳水1</small></div>
+<div class="tile diet done"><span class="e">🥗</span>午餐<small>蛋白2·菜1·碳水1</small></div>
+<div class="tile diet todo"><span class="e">🍲</span>晚餐<small>蛋白2·菜1·碳水1</small></div>
+<div class="tile sugar done"><span class="e">🍬</span>没吃糖<small>戒糖</small></div></div>
+<div class="plus">🍪 我吃超了 &nbsp;<b>−</b>&nbsp; 1 份 &nbsp;<b>＋</b></div></div>
+
+<div class="card"><div class="h">💪 运动<span style="font-size:12px;color:#B07A2A;margin-left:auto">2 个任务</span></div>
+<div class="row"><div class="tile ex done"><span class="e">🏃</span>有氧 30 分钟<small>今日基础</small></div>
+<div class="tile ex todo"><span class="e">🏃</span>有氧 30 分钟<small>吃超补偿</small></div></div></div>
+
+<div class="nav"><div class="on"><span>🏠</span>今天</div><div><span>📅</span>日历</div><div><span>⚙️</span>设置</div></div>
+</div></body></html>
