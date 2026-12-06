@@ -142,7 +142,7 @@ class DaySections extends StatelessWidget {
     final lastBed = lastNight.bedtime;
     if (lastBed != null && wake != null && wake.isAfter(lastBed)) {
       final d = wake.difference(lastBed);
-      sleptFor = '昨晚睡了 ${d.inHours} 小时 ${d.inMinutes % 60} 分';
+      sleptFor = '睡了 ${d.inHours}h${d.inMinutes % 60}m';
     }
 
     return SectionCard(
@@ -195,12 +195,16 @@ class DaySections extends StatelessWidget {
                   },
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: TaskTile(
                   emoji: '☀️',
                   title: '我起床了',
-                  subtitle: wake == null ? '点一下记录' : formatTime(wake),
+                  subtitle: wake == null
+                      ? '点一下记录'
+                      : sleptFor == null
+                      ? formatTime(wake)
+                      : '${formatTime(wake)} · $sleptFor',
                   done: wake != null,
                   colors: colors,
                   onTap: () async {
@@ -236,10 +240,6 @@ class DaySections extends StatelessWidget {
               ),
             ],
           ),
-          if (sleptFor != null) ...[
-            const SizedBox(height: 10),
-            Center(child: HintText('💤 $sleptFor')),
-          ],
         ],
       ),
     );
@@ -263,7 +263,7 @@ class DaySections extends StatelessWidget {
         children: [
           for (final meal in Meal.values)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
                   SizedBox(
@@ -308,7 +308,6 @@ class DaySections extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(height: 2),
           Row(
             children: [
               Expanded(
@@ -330,25 +329,24 @@ class DaySections extends StatelessWidget {
               Expanded(
                 flex: 13,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(
                     color: AppColors.chip,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     children: [
-                      const Text(
-                        '🍪 吃超了',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.textSoft,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          const Text(
+                            '🍪 吃超 ',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textSoft,
+                            ),
+                          ),
                           RoundButton(
                             '−',
                             semanticLabel: '吃超份数减一',
@@ -363,12 +361,12 @@ class DaySections extends StatelessWidget {
                                   ),
                           ),
                           SizedBox(
-                            width: 52,
+                            width: 40,
                             child: Text(
                               '${record.overeatCount} 份',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.textSoft,
                               ),
@@ -393,7 +391,7 @@ class DaySections extends StatelessWidget {
             ],
           ),
           if (owed > 0) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Center(child: HintText('还差 $owed 个补偿运动，完成后饮食才算达标 💪')),
           ],
         ],
@@ -468,13 +466,13 @@ class DaySections extends StatelessWidget {
               (r) => r.copyWith(baseExerciseChoice: () => t),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, box) {
-              final w = (box.maxWidth - 12) / 2;
+              final w = (box.maxWidth - 10) / 2;
               return Wrap(
-                spacing: 12,
-                runSpacing: 14,
+                spacing: 10,
+                runSpacing: 10,
                 children: [for (final t in tiles) SizedBox(width: w, child: t)],
               );
             },
@@ -511,7 +509,7 @@ class _ExerciseSwitch extends StatelessWidget {
                   onTap: () => onChanged(t),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 5),
                     decoration: BoxDecoration(
                       color: t == selected ? colors.light : Colors.transparent,
                       borderRadius: BorderRadius.circular(11),

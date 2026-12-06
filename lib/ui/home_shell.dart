@@ -81,11 +81,11 @@ class TodayPage extends StatelessWidget {
     final cycle = store.cycle;
     final dayNumber = cycle.dayNumber(today);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
       children: [
         Row(
           children: [
-            Image.asset('assets/images/mascot.png', width: 64, height: 64),
+            Image.asset('assets/images/mascot.png', width: 46, height: 50),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -94,7 +94,7 @@ class TodayPage extends StatelessWidget {
                   const Text(
                     '小日子',
                     style: TextStyle(
-                      fontSize: 30,
+                      fontSize: 24,
                       fontWeight: FontWeight.w900,
                       color: AppColors.primary,
                       letterSpacing: 2,
@@ -211,11 +211,11 @@ class _BottomBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(22),
           boxShadow: const [
             BoxShadow(color: AppColors.cardShadow, offset: Offset(0, 4)),
           ],
@@ -238,7 +238,7 @@ class _BottomBar extends StatelessWidget {
                           duration: const Duration(milliseconds: 200),
                           child: Text(
                             _items[i].$1,
-                            style: const TextStyle(fontSize: 22),
+                            style: const TextStyle(fontSize: 19),
                           ),
                         ),
                         Text(

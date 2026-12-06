@@ -60,52 +60,74 @@ class _TaskTileState extends State<TaskTile>
     final c = widget.colors;
     final done = widget.done;
     final compact = widget.compact;
-    final radius = BorderRadius.circular(compact ? 14 : 18);
+    final radius = BorderRadius.circular(compact ? 12 : 16);
+
+    final titleStyle = TextStyle(
+      fontSize: compact ? 11.5 : 14,
+      fontWeight: FontWeight.w900,
+      color: done ? Colors.white : c.dark,
+    );
+    final subtitleStyle = TextStyle(
+      fontSize: compact ? 9.5 : 11,
+      height: 1.2,
+      color: done ? Colors.white.withValues(alpha: 0.9) : c.dark,
+    );
+    final texts = [
+      Text(
+        widget.title,
+        textAlign: compact ? TextAlign.center : TextAlign.start,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: titleStyle,
+      ),
+      if (widget.subtitle != null)
+        Text(
+          widget.subtitle!,
+          textAlign: compact ? TextAlign.center : TextAlign.start,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: subtitleStyle,
+        ),
+    ];
+
+    // 小方块（每一份食物）：竖排；普通方块：横排，省空间。
+    final content = compact
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.emoji, style: const TextStyle(fontSize: 17)),
+              ...texts,
+            ],
+          )
+        : Row(
+            children: [
+              Text(widget.emoji, style: const TextStyle(fontSize: 22)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: texts,
+                ),
+              ),
+            ],
+          );
 
     final tile = AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOut,
-      padding: EdgeInsets.symmetric(
-        vertical: compact ? 6 : 10,
-        horizontal: compact ? 2 : 6,
-      ),
+      padding: compact
+          ? const EdgeInsets.symmetric(vertical: 4, horizontal: 2)
+          : const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
       decoration: BoxDecoration(
         color: done ? c.light : Colors.white,
         borderRadius: radius,
         border: done ? null : Border.all(color: c.light, width: 2.2),
         boxShadow: done
-            ? [BoxShadow(color: c.dark, offset: const Offset(0, 4))]
+            ? [BoxShadow(color: c.dark, offset: const Offset(0, 3))]
             : null,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(widget.emoji, style: TextStyle(fontSize: compact ? 20 : 26)),
-          const SizedBox(height: 2),
-          Text(
-            widget.title,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: compact ? 12 : 14,
-              fontWeight: FontWeight.w900,
-              color: done ? Colors.white : c.dark,
-            ),
-          ),
-          if (widget.subtitle != null)
-            Text(
-              widget.subtitle!,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: compact ? 10 : 11,
-                color: done ? Colors.white.withValues(alpha: 0.9) : c.dark,
-              ),
-            ),
-        ],
-      ),
+      child: content,
     );
 
     return Semantics(
@@ -173,11 +195,11 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(color: AppColors.cardShadow, offset: Offset(0, 4)),
           BoxShadow(
@@ -192,12 +214,12 @@ class SectionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 20)),
+              Text(icon, style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 6),
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: 15,
                   fontWeight: FontWeight.w900,
                   color: AppColors.textBrown,
                 ),
@@ -206,7 +228,7 @@ class SectionCard extends StatelessWidget {
               ?trailing,
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           child,
         ],
       ),
@@ -283,8 +305,8 @@ class RoundButton extends StatelessWidget {
               onTap!();
             },
       child: Container(
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
