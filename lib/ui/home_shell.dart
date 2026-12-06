@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_store.dart';
 import '../domain/day.dart';
+import '../domain/summary.dart';
+import 'calendar_page.dart';
 import 'day_page.dart';
 import 'settings_page.dart';
 import 'theme.dart';
@@ -56,7 +58,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               index: _tab,
               children: [
                 TodayPage(store: widget.store),
-                const CalendarPlaceholder(),
+                CalendarPage(store: widget.store),
                 SettingsPage(store: widget.store),
               ],
             ),
@@ -166,33 +168,13 @@ class _CycleFinishedCard extends StatelessWidget {
           style: const TextStyle(color: AppColors.textSoft),
         ),
         const SizedBox(height: 10),
+        SummaryView(
+          summary: CycleSummary.of(store.cycle, store.recordFor, store.rules),
+        ),
+        const SizedBox(height: 10),
         FilledButton(
           onPressed: () => store.startCycle(today),
           child: const Text('从今天开始新的 24 天'),
-        ),
-      ],
-    ),
-  );
-}
-
-/// 日历页（下一阶段完成）。
-class CalendarPlaceholder extends StatelessWidget {
-  const CalendarPlaceholder({super.key});
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset('assets/images/mascot.png', height: 160),
-        const SizedBox(height: 12),
-        const Text(
-          '24 天日历正在装修中…',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: AppColors.textSoft,
-          ),
         ),
       ],
     ),

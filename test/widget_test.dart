@@ -6,6 +6,7 @@ import 'package:xiaorizi/data/app_store.dart';
 import 'package:xiaorizi/domain/day.dart';
 import 'package:xiaorizi/domain/meal_plan.dart';
 import 'package:xiaorizi/main.dart';
+import 'package:xiaorizi/ui/calendar_page.dart';
 
 void main() {
   // 2026-12-07 周一 20:00
@@ -98,5 +99,33 @@ void main() {
       store.recordFor(Day(2026, 12, 7)).baseExerciseChoice?.name,
       'aerobic',
     );
+  });
+
+  testWidgets('日历显示 24 天，点过去的一天可以补录', (tester) async {
+    final store = await pumpApp(tester);
+    // 第一天 12-07，补录这一天的戒糖后再看第二天
+    now = DateTime(2026, 12, 9, 20, 0);
+    await tester.tap(find.text('日历'));
+    await tester.pumpAndSettle();
+    expect(find.text('24 天日历'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^12月7日，第 1 天')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('第 1 天'), findsOneWidget);
+    await tester.tap(find.text('今天没吃糖'));
+    await tester.pumpAndSettle();
+    expect(store.recordFor(Day(2026, 12, 7)).noSugar, isTrue);
+    Navigator.of(tester.element(find.byType(DayDetailPage))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(DayDetailPage), findsNothing);
+    expect(find.text('24 天日历'), findsOneWidget);
+  });
+
+  testWidgets('未来的日子不能点', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('日历'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('^12月10日')));
+    await tester.pumpAndSettle();
+    expect(find.text('24 天日历'), findsOneWidget);
   });
 }

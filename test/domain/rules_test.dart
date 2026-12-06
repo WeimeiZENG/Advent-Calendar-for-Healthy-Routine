@@ -225,4 +225,28 @@ void main() {
       expect(cycle.isFinished(Day(2026, 12, 30)), isTrue);
     });
   });
+
+  group('旧数据兼容', () {
+    test('第 9 版保存的记录能读出来', () {
+      final r = DayRecord.fromJson({
+        'day': '2026-12-06',
+        'bedtime': '2026-12-06T21:48:00.000',
+        'wakeTime': null,
+        'eaten': ['breakfast.0', 'breakfast.1', 'lunch.3'],
+        'noSugar': true,
+        'overeatCount': 1,
+        'baseExerciseChoice': 'muscle',
+        'baseExerciseDone': true,
+        'compensationDone': 0,
+      });
+      expect(r.mealDone(Meal.breakfast), isTrue);
+      expect(r.eaten.length, 3);
+      expect(r.baseExerciseType, ExerciseType.muscle);
+      expect(r.overeatCount, 1);
+    });
+    test('缺少字段时使用默认值', () {
+      final r = DayRecord.fromJson({'day': '2026-12-06'});
+      expect(r.isEmpty, isTrue);
+    });
+  });
 }
