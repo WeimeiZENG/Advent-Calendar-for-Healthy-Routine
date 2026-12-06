@@ -1,15 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/strings.dart';
 import 'theme.dart';
 
 /// 四项全部完成时的庆祝弹窗：小日跳出来，点任意处关闭。
 void showCelebration(BuildContext context) {
+  final s = AppStrings.of(context);
   HapticFeedback.mediumImpact();
   showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: '关闭',
+    barrierLabel: s.close,
     barrierColor: const Color(0x66000000),
     transitionDuration: const Duration(milliseconds: 450),
     pageBuilder: (ctx, _, _) => GestureDetector(
@@ -30,9 +32,9 @@ void showCelebration(BuildContext context) {
             children: [
               Image.asset('assets/images/mascot.png', height: 170),
               const SizedBox(height: 8),
-              const Text(
-                '⭐ 今天全部完成！',
-                style: TextStyle(
+              Text(
+                s.allDoneTitle,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                   color: AppColors.primaryDark,
@@ -40,9 +42,10 @@ void showCelebration(BuildContext context) {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                '睡眠、饮食、运动、戒糖都点亮啦',
-                style: TextStyle(
+              Text(
+                s.allDoneBody,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSoft,
                   fontWeight: FontWeight.w600,

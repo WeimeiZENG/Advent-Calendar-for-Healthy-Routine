@@ -128,4 +128,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('24 天日历'), findsOneWidget);
   });
+
+  testWidgets('切换成英文', (tester) async {
+    final store = await pumpApp(tester);
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(store.settings.language.name, 'en');
+    expect(find.text('Settings'), findsWidgets);
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    expect(find.text('Little Days'), findsOneWidget);
+    expect(find.text('Day 1/24'), findsOneWidget);
+    expect(find.text('Going to bed'), findsOneWidget);
+    expect(find.text('Protein'), findsNWidgets(3));
+  });
+
+  testWidgets('设置页可以关闭提醒', (tester) async {
+    final store = await pumpApp(tester);
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    expect(find.text('21:30'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(store.settings.reminderEnabled, isFalse);
+    expect(find.text('提醒时间'), findsNothing);
+  });
 }

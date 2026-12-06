@@ -19,15 +19,7 @@ class ClockTime {
 }
 
 /// 日历上的四个颜色项。
-enum Habit {
-  sleep('睡眠'),
-  diet('饮食'),
-  exercise('运动'),
-  noSugar('戒糖');
-
-  final String label;
-  const Habit(this.label);
-}
+enum Habit { sleep, diet, exercise, noSugar }
 
 /// 用户可调整的规则设置。
 class RuleSettings {

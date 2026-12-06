@@ -224,8 +224,10 @@ class SectionCard extends StatelessWidget {
                   color: AppColors.textBrown,
                 ),
               ),
-              const Spacer(),
-              ?trailing,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Align(alignment: Alignment.centerRight, child: trailing),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -272,6 +274,7 @@ class HintText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
+    textAlign: TextAlign.right,
     style: const TextStyle(
       fontSize: 12,
       color: AppColors.textSoft,

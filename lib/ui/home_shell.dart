@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_store.dart';
 import '../domain/day.dart';
 import '../domain/summary.dart';
+import '../l10n/strings.dart';
 import 'calendar_page.dart';
 import 'day_page.dart';
 import 'settings_page.dart';
@@ -12,7 +13,17 @@ import 'widgets.dart';
 /// 主界面：今天 / 日历 / 设置 三个页面，底部是圆角导航条。
 class HomeShell extends StatefulWidget {
   final AppStore store;
-  const HomeShell({super.key, required this.store});
+
+  /// App 回到前台时调用（例如重新安排提醒）。
+  final VoidCallback? onResume;
+  final Future<bool> Function()? requestNotificationPermission;
+
+  const HomeShell({
+    super.key,
+    required this.store,
+    this.onResume,
+    this.requestNotificationPermission,
+  });
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -36,7 +47,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   // 从后台回来时刷新，跨过凌晨 3 点就会切到新的一天。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) setState(() {});
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+      widget.onResume?.call();
+    }
   }
 
   @override
@@ -59,7 +73,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               children: [
                 TodayPage(store: widget.store),
                 CalendarPage(store: widget.store),
-                SettingsPage(store: widget.store),
+                SettingsPage(
+                  store: widget.store,
+                  requestNotificationPermission:
+                      widget.requestNotificationPermission,
+                ),
               ],
             ),
           ),
@@ -79,6 +97,7 @@ class TodayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final today = store.today;
     final cycle = store.cycle;
     final dayNumber = cycle.dayNumber(today);
@@ -93,13 +112,13 @@ class TodayPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    '小日子',
-                    style: TextStyle(
+                  Text(
+                    s.appName,
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                       color: AppColors.primary,
-                      letterSpacing: 2,
+                      letterSpacing: 1,
                       shadows: [
                         Shadow(
                           color: Color(0x59F28C00),
@@ -110,7 +129,7 @@ class TodayPage extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${formatDay(today)} · 加油鸭',
+                    '${s.formatDay(today)} · ${s.cheerUp}',
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSoft,
@@ -133,7 +152,7 @@ class TodayPage extends StatelessWidget {
                   ],
                 ),
                 child: Text(
-                  '第 $dayNumber/24 天',
+                  s.dayOfCycle(dayNumber),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
@@ -157,28 +176,31 @@ class _CycleFinishedCard extends StatelessWidget {
   const _CycleFinishedCard({required this.store, required this.today});
 
   @override
-  Widget build(BuildContext context) => SectionCard(
-    icon: '🎉',
-    title: '24 天周期完成啦！',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '${formatDay(store.cycle.start)} ～ ${formatDay(store.cycle.end)}，记录都会保留。',
-          style: const TextStyle(color: AppColors.textSoft),
-        ),
-        const SizedBox(height: 10),
-        SummaryView(
-          summary: CycleSummary.of(store.cycle, store.recordFor, store.rules),
-        ),
-        const SizedBox(height: 10),
-        FilledButton(
-          onPressed: () => store.startCycle(today),
-          child: const Text('从今天开始新的 24 天'),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return SectionCard(
+      icon: '🎉',
+      title: s.cycleFinished,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.cycleKept(store.cycle.start, store.cycle.end),
+            style: const TextStyle(color: AppColors.textSoft),
+          ),
+          const SizedBox(height: 10),
+          SummaryView(
+            summary: CycleSummary.of(store.cycle, store.recordFor, store.rules),
+          ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: () => store.startCycle(today),
+            child: Text(s.startNewCycle),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _BottomBar extends StatelessWidget {
@@ -186,10 +208,10 @@ class _BottomBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   const _BottomBar({required this.index, required this.onTap});
 
-  static const _items = [('🏠', '今天'), ('📅', '日历'), ('⚙️', '设置')];
-
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final items = [('🏠', s.today), ('📅', s.calendar), ('⚙️', s.settings)];
     return SafeArea(
       top: false,
       child: Container(
@@ -204,7 +226,7 @@ class _BottomBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            for (var i = 0; i < _items.length; i++)
+            for (var i = 0; i < items.length; i++)
               Expanded(
                 child: Semantics(
                   button: true,
@@ -219,12 +241,12 @@ class _BottomBar extends StatelessWidget {
                           scale: i == index ? 1.15 : 1,
                           duration: const Duration(milliseconds: 200),
                           child: Text(
-                            _items[i].$1,
+                            items[i].$1,
                             style: const TextStyle(fontSize: 19),
                           ),
                         ),
                         Text(
-                          _items[i].$2,
+                          items[i].$2,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,

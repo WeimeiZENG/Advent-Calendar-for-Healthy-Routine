@@ -4,6 +4,7 @@ import '../data/app_store.dart';
 import '../domain/day.dart';
 import '../domain/rules.dart';
 import '../domain/summary.dart';
+import '../l10n/strings.dart';
 import 'day_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -16,6 +17,7 @@ class CalendarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final cycle = store.cycle;
     final today = store.today;
     final summary = CycleSummary.of(cycle, store.recordFor, store.rules);
@@ -31,9 +33,9 @@ class CalendarPage extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Text(
-              '24 天日历',
-              style: TextStyle(
+            Text(
+              s.calendarTitle,
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
                 color: AppColors.primary,
@@ -41,8 +43,7 @@ class CalendarPage extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              '${cycle.start.month}月${cycle.start.day}日 ～ '
-              '${cycle.end.month}月${cycle.end.day}日',
+              s.range(cycle.start, cycle.end),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -67,10 +68,10 @@ class CalendarPage extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  for (final w in weekdayNames)
+                  for (final w in s.weekdaysShort)
                     Expanded(
                       child: Text(
-                        w.substring(1),
+                        w,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 12,
@@ -100,11 +101,11 @@ class CalendarPage extends StatelessWidget {
         if (cycle.isFinished(today))
           SectionCard(
             icon: '🏅',
-            title: '周期总结',
+            title: s.cycleSummary,
             child: SummaryView(summary: summary),
           ),
         const SizedBox(height: 12),
-        const Center(child: HintText('点日历上的某一天，可以补录或修改')),
+        Center(child: HintText(s.tapDayHint)),
       ],
     );
   }
@@ -114,43 +115,46 @@ class _Legend extends StatelessWidget {
   const _Legend();
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 12,
-    runSpacing: 4,
-    children: [
-      for (final h in Habit.values)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: habitColors[h]!.light,
-                borderRadius: BorderRadius.circular(4),
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Wrap(
+      spacing: 12,
+      runSpacing: 4,
+      children: [
+        for (final h in Habit.values)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: habitColors[h]!.light,
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              h.label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSoft,
+              const SizedBox(width: 4),
+              Text(
+                s.habit(h),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSoft,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+        Text(
+          s.allDoneLegend,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSoft,
+          ),
         ),
-      const Text(
-        '⭐ 全部完成',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textSoft,
-        ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _DayCell extends StatelessWidget {
@@ -234,9 +238,8 @@ class _DayCell extends StatelessWidget {
 
     return Semantics(
       button: !isFuture,
-      label:
-          '${day.month}月${day.day}日，第 $number 天，'
-          '${star ? '全部完成' : '完成 ${done.length} 项'}',
+      label: AppStrings.of(context)
+          .dayCellLabel(day, number, done.length, star),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: isFuture
@@ -260,11 +263,12 @@ class DayDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final number = store.cycle.dayNumber(day);
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          '${formatDay(day)}${number == null ? '' : ' · 第 $number 天'}',
+          '${s.formatDay(day)}${number == null ? '' : ' · ${s.dayNumber(number)}'}',
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
         ),
       ),
@@ -274,9 +278,9 @@ class DayDetailPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
             if (day != store.today)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Center(child: HintText('补录模式：睡眠时间点一下可以选择')),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Center(child: HintText(s.backfillHint)),
               ),
             DaySections(store: store, day: day),
           ],
@@ -293,6 +297,7 @@ class SummaryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     Widget stat(String value, String label) => Expanded(
       child: Column(
         children: [
@@ -317,8 +322,8 @@ class SummaryView extends StatelessWidget {
       children: [
         Row(
           children: [
-            stat('⭐ ${summary.starDays}', '全部完成的天数'),
-            stat('🔥 ${summary.longestStarStreak}', '最长连续'),
+            stat('⭐ ${summary.starDays}', s.starDays),
+            stat('🔥 ${summary.longestStarStreak}', s.longestStreak),
           ],
         ),
         const SizedBox(height: 10),
@@ -342,7 +347,7 @@ class SummaryView extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        '${summary.habitDays[h]} 天',
+                        s.daysCount(summary.habitDays[h]!),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
@@ -350,7 +355,7 @@ class SummaryView extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        h.label,
+                        s.habit(h),
                         style: const TextStyle(
                           fontSize: 11,
                           color: Colors.white,
@@ -365,7 +370,7 @@ class SummaryView extends StatelessWidget {
         const SizedBox(height: 10),
         Center(
           child: Text(
-            summary.cheer,
+            s.cheer(summary.starDays),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 13,

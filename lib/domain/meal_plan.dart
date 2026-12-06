@@ -1,21 +1,13 @@
 /// 三餐标准：每一份食物是一个可以点的方块。
-enum Meal {
-  breakfast('早餐'),
-  lunch('午餐'),
-  dinner('晚餐');
-
-  final String label;
-  const Meal(this.label);
-}
+enum Meal { breakfast, lunch, dinner }
 
 enum FoodKind {
-  protein('蛋白质', '🥩'),
-  veg('蔬菜', '🥬'),
-  carb('碳水', '🍚');
+  protein('🥩'),
+  veg('🥬'),
+  carb('🍚');
 
-  final String label;
   final String emoji;
-  const FoodKind(this.label, this.emoji);
+  const FoodKind(this.emoji);
 }
 
 /// 一份食物（一个方块）。

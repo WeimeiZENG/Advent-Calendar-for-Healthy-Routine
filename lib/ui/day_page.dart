@@ -5,15 +5,13 @@ import '../domain/day.dart';
 import '../domain/day_record.dart';
 import '../domain/meal_plan.dart';
 import '../domain/rules.dart';
+import '../l10n/strings.dart';
 import 'celebration.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 String formatTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-String formatDay(Day d) =>
-    '${d.month}月${d.day}日 ${weekdayNames[d.weekday - 1]}';
 
 /// 某一天的打卡内容：睡眠、饮食、运动三个卡片。今天和补录都用它。
 class DaySections extends StatelessWidget {
@@ -84,12 +82,12 @@ class DaySections extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.schedule),
-              title: const Text('修改时间'),
+              title: Text(AppStrings.of(ctx).editTime),
               onTap: () => Navigator.pop(ctx, 'edit'),
             ),
             ListTile(
               leading: const Icon(Icons.undo),
-              title: const Text('撤销这条记录'),
+              title: Text(AppStrings.of(ctx).undoRecord),
               onTap: () => Navigator.pop(ctx, 'clear'),
             ),
           ],
@@ -127,6 +125,7 @@ class DaySections extends StatelessWidget {
     DayRecord record,
     DayRecord lastNight,
   ) {
+    final s = AppStrings.of(context);
     final colors = habitColors[Habit.sleep]!;
     final target = rules.settings.bedtimeTarget;
     final bedtime = record.bedtime;
@@ -142,17 +141,17 @@ class DaySections extends StatelessWidget {
     final lastBed = lastNight.bedtime;
     if (lastBed != null && wake != null && wake.isAfter(lastBed)) {
       final d = wake.difference(lastBed);
-      sleptFor = '睡了 ${d.inHours}h${d.inMinutes % 60}m';
+      sleptFor = s.slept(d);
     }
 
     return SectionCard(
       icon: '🌙',
-      title: '睡眠',
+      title: s.habit(Habit.sleep),
       trailing: bedtime == null
-          ? HintText('$target 前入睡算达标')
+          ? HintText(s.bedBy(target))
           : rules.sleepDone(record)
-          ? const StatusBadge('已达标')
-          : const StatusBadge('晚睡了', color: Color(0xFFC9B79C)),
+          ? StatusBadge(s.done)
+          : StatusBadge(s.lateNight, color: const Color(0xFFC9B79C)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -161,8 +160,10 @@ class DaySections extends StatelessWidget {
               Expanded(
                 child: TaskTile(
                   emoji: '😴',
-                  title: '我去睡了',
-                  subtitle: bedtime == null ? '点一下记录' : formatTime(bedtime),
+                  title: s.wentToBed,
+                  subtitle: bedtime == null
+                      ? s.tapToRecord
+                      : formatTime(bedtime),
                   done: bedtime != null,
                   colors: colors,
                   onTap: () async {
@@ -174,7 +175,7 @@ class DaySections extends StatelessWidget {
                     if (bedtime != null) {
                       await _editTime(
                         context,
-                        title: '入睡时间',
+                        title: s.bedtimeTitle,
                         current: bedtime,
                         fallback: target,
                         toMoment: bedMoment,
@@ -185,7 +186,7 @@ class DaySections extends StatelessWidget {
                     } else {
                       final t = await _pickTime(
                         context,
-                        '入睡时间',
+                        s.bedtimeTitle,
                         null,
                         target,
                         bedMoment,
@@ -199,9 +200,9 @@ class DaySections extends StatelessWidget {
               Expanded(
                 child: TaskTile(
                   emoji: '☀️',
-                  title: '我起床了',
+                  title: s.gotUp,
                   subtitle: wake == null
-                      ? '点一下记录'
+                      ? s.tapToRecord
                       : sleptFor == null
                       ? formatTime(wake)
                       : '${formatTime(wake)} · $sleptFor',
@@ -217,7 +218,7 @@ class DaySections extends StatelessWidget {
                     if (wake != null) {
                       await _editTime(
                         context,
-                        title: '起床时间',
+                        title: s.wakeTitle,
                         current: wake,
                         fallback: morning,
                         toMoment: wakeMoment,
@@ -228,7 +229,7 @@ class DaySections extends StatelessWidget {
                     } else {
                       final t = await _pickTime(
                         context,
-                        '起床时间',
+                        s.wakeTitle,
                         null,
                         morning,
                         wakeMoment,
@@ -248,16 +249,17 @@ class DaySections extends StatelessWidget {
   // ---------------- 饮食 ----------------
 
   Widget _dietCard(BuildContext context, Rules rules, DayRecord record) {
+    final s = AppStrings.of(context);
     final colors = habitColors[Habit.diet]!;
     final sugar = habitColors[Habit.noSugar]!;
     final owed = record.overeatCount - record.compensationDone;
 
     return SectionCard(
       icon: '🍱',
-      title: '饮食',
+      title: s.habit(Habit.diet),
       trailing: rules.dietDone(record)
-          ? const StatusBadge('已达标')
-          : const HintText('点一下 = 吃了这一份'),
+          ? StatusBadge(s.done)
+          : HintText(s.tapPortionHint),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -271,7 +273,7 @@ class DaySections extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          meal.label,
+                          s.meal(meal),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w900,
@@ -314,8 +316,8 @@ class DaySections extends StatelessWidget {
                 flex: 10,
                 child: TaskTile(
                   emoji: '🍬',
-                  title: '今天没吃糖',
-                  subtitle: '戒糖',
+                  title: s.noSugarToday,
+                  subtitle: s.habit(Habit.noSugar),
                   done: record.noSugar,
                   colors: sugar,
                   onTap: () => _change(
@@ -339,17 +341,21 @@ class DaySections extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
-                            '🍪 吃超 ',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.textSoft,
+                          Flexible(
+                            child: Text(
+                              s.overate,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.textSoft,
+                              ),
                             ),
                           ),
                           RoundButton(
                             '−',
-                            semanticLabel: '吃超份数减一',
+                            semanticLabel: s.overeatMinus,
                             onTap: record.overeatCount == 0
                                 ? null
                                 : () => _change(
@@ -361,9 +367,9 @@ class DaySections extends StatelessWidget {
                                   ),
                           ),
                           SizedBox(
-                            width: 40,
+                            width: 36,
                             child: Text(
-                              '${record.overeatCount} 份',
+                              s.portions(record.overeatCount),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontSize: 14,
@@ -374,7 +380,7 @@ class DaySections extends StatelessWidget {
                           ),
                           RoundButton(
                             '＋',
-                            semanticLabel: '吃超份数加一',
+                            semanticLabel: s.overeatPlus,
                             onTap: () => _change(
                               context,
                               day,
@@ -392,7 +398,7 @@ class DaySections extends StatelessWidget {
           ),
           if (owed > 0) ...[
             const SizedBox(height: 6),
-            Center(child: HintText('还差 $owed 个补偿运动，完成后饮食才算达标 💪')),
+            Center(child: HintText(s.compensationOwed(owed))),
           ],
         ],
       ),
@@ -403,7 +409,7 @@ class DaySections extends StatelessWidget {
       TaskTile(
         compact: true,
         emoji: p.kind.emoji,
-        title: p.kind.label,
+        title: AppStrings.of(context).food(p.kind),
         subtitle: p.amount,
         done: record.isEaten(p),
         colors: habitColors[Habit.diet]!,
@@ -413,15 +419,16 @@ class DaySections extends StatelessWidget {
   // ---------------- 运动 ----------------
 
   Widget _exerciseCard(BuildContext context, Rules rules, DayRecord record) {
+    final s = AppStrings.of(context);
     final colors = habitColors[Habit.exercise]!;
     final type = record.baseExerciseType;
     final tiles = <Widget>[
       TaskTile(
         emoji: type.emoji,
-        title: type.label,
+        title: s.exercise(type),
         subtitle: type == defaultExerciseFor(day) && type == ExerciseType.muscle
-            ? '今日基础 · 周一周三推荐'
-            : '今日基础',
+            ? s.baseExerciseMonWed
+            : s.baseExercise,
         done: record.baseExerciseDone,
         colors: colors,
         onTap: () => _change(
@@ -433,8 +440,8 @@ class DaySections extends StatelessWidget {
       for (var i = 0; i < record.overeatCount; i++)
         TaskTile(
           emoji: ExerciseType.aerobic.emoji,
-          title: ExerciseType.aerobic.label,
-          subtitle: '吃超第 ${i + 1} 份的补偿',
+          title: s.exercise(ExerciseType.aerobic),
+          subtitle: s.compensationFor(i + 1),
           done: i < record.compensationDone,
           colors: colors,
           onTap: () => _change(
@@ -451,10 +458,10 @@ class DaySections extends StatelessWidget {
 
     return SectionCard(
       icon: '💪',
-      title: '运动',
+      title: s.habit(Habit.exercise),
       trailing: rules.exerciseDone(record)
-          ? const StatusBadge('已达标')
-          : HintText('${record.exerciseTileCount} 个任务'),
+          ? StatusBadge(s.done)
+          : HintText(s.tasks(record.exerciseTileCount)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -523,7 +530,7 @@ class _ExerciseSwitch extends StatelessWidget {
                           : null,
                     ),
                     child: Text(
-                      '${t.emoji} ${t.label}',
+                      '${t.emoji} ${AppStrings.of(context).exercise(t)}',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,

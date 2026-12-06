@@ -47,12 +47,4 @@ class CycleSummary {
       longestStarStreak: longest,
     );
   }
-
-  /// 根据 ⭐ 天数给一句鼓励。
-  String get cheer {
-    if (starDays >= 20) return '太厉害了！这 24 天的你闪闪发光 ✨';
-    if (starDays >= 12) return '超过一半的日子都拿到了星星，继续保持！';
-    if (starDays >= 1) return '每一颗星星都是进步，下一轮会更好 💪';
-    return '新的 24 天，从一个小方块开始吧 🌱';
-  }
 }

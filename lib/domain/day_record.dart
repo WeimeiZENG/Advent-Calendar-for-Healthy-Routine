@@ -3,12 +3,11 @@ import 'meal_plan.dart';
 
 /// 基础运动方块的类型。
 enum ExerciseType {
-  muscle('增肌训练', '💪'),
-  aerobic('有氧 30 分钟', '🏃');
+  muscle('💪'),
+  aerobic('🏃');
 
-  final String label;
   final String emoji;
-  const ExerciseType(this.label, this.emoji);
+  const ExerciseType(this.emoji);
 }
 
 /// 周一、周三默认增肌训练，其他日子默认有氧。

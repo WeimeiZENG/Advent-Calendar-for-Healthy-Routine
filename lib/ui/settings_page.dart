@@ -3,68 +3,138 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_store.dart';
 import '../domain/day.dart';
 import '../domain/rules.dart';
-import 'day_page.dart';
+import '../domain/settings.dart';
+import '../l10n/strings.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 class SettingsPage extends StatelessWidget {
   final AppStore store;
-  const SettingsPage({super.key, required this.store});
+
+  /// 打开提醒时请求通知权限；返回是否允许。
+  final Future<bool> Function()? requestNotificationPermission;
+
+  const SettingsPage({
+    super.key,
+    required this.store,
+    this.requestNotificationPermission,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final target = store.settings.bedtimeTarget;
+    final s = AppStrings.of(context);
+    final settings = store.settings;
+    final target = settings.bedtimeTarget;
     final cycle = store.cycle;
+
+    Future<ClockTime?> pickTime(String title, ClockTime initial) async {
+      final t = await showTimePicker(
+        context: context,
+        helpText: title,
+        initialTime: TimeOfDay(hour: initial.hour, minute: initial.minute),
+      );
+      return t == null ? null : ClockTime(t.hour, t.minute);
+    }
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
       children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 4, top: 8),
-          child: Text(
-            '设置',
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-              color: AppColors.primary,
-            ),
+        Text(
+          s.settings,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            color: AppColors.primary,
           ),
         ),
         SectionCard(
           icon: '🌙',
-          title: '睡眠',
+          title: s.habit(Habit.sleep),
           child: _Row(
-            title: '标准入睡时间',
-            subtitle: '在这个时间之前入睡算达标',
+            title: s.bedtimeTarget,
+            subtitle: s.bedtimeTargetHint,
             value: target.toString(),
             onTap: () async {
-              final t = await showTimePicker(
-                context: context,
-                helpText: '标准入睡时间',
-                initialTime: TimeOfDay(
-                  hour: target.hour,
-                  minute: target.minute,
-                ),
-              );
+              final t = await pickTime(s.bedtimeTarget, target);
               if (t != null) {
                 await store.updateSettings(
-                  RuleSettings(bedtimeTarget: ClockTime(t.hour, t.minute)),
+                  settings.copyWith(rules: RuleSettings(bedtimeTarget: t)),
                 );
               }
             },
           ),
         ),
         SectionCard(
+          icon: '⏰',
+          title: s.reminder,
+          child: Column(
+            children: [
+              _Row(
+                title: s.dailyReminder,
+                subtitle: s.dailyReminderHint,
+                trailing: Switch(
+                  value: settings.reminderEnabled,
+                  onChanged: (on) async {
+                    await store.updateSettings(
+                      settings.copyWith(reminderEnabled: on),
+                    );
+                    if (on && requestNotificationPermission != null) {
+                      final ok = await requestNotificationPermission!();
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.notificationDenied)),
+                        );
+                      }
+                    }
+                  },
+                ),
+              ),
+              if (settings.reminderEnabled) ...[
+                const SizedBox(height: 8),
+                _Row(
+                  title: s.reminderTime,
+                  subtitle: settings.customReminderTime == null
+                      ? s.reminderFollowsBedtime
+                      : s.reminderCustom,
+                  value: settings.reminderTime.toString(),
+                  onTap: () async {
+                    final t = await pickTime(
+                      s.reminderTime,
+                      settings.reminderTime,
+                    );
+                    if (t != null) {
+                      await store.updateSettings(
+                        settings.copyWith(customReminderTime: () => t),
+                      );
+                    }
+                  },
+                ),
+                if (settings.customReminderTime != null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => store.updateSettings(
+                        settings.copyWith(customReminderTime: () => null),
+                      ),
+                      child: Text(s.resetReminderTime),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        SectionCard(
           icon: '📅',
-          title: '24 天周期',
+          title: s.cycleSection,
           child: _Row(
-            title: '开始日期',
-            subtitle: '${formatDay(cycle.start)} ～ ${formatDay(cycle.end)}',
-            value: '修改',
+            title: s.startDate,
+            subtitle: s.range(cycle.start, cycle.end),
+            value: s.change,
             onTap: () async {
               final start = cycle.start;
               final picked = await showDatePicker(
                 context: context,
-                helpText: '周期开始日期',
+                helpText: s.startDateTitle,
                 initialDate: DateTime(start.year, start.month, start.day),
                 firstDate: DateTime(2020),
                 lastDate: DateTime(2100),
@@ -77,15 +147,21 @@ class SettingsPage extends StatelessWidget {
             },
           ),
         ),
-        const SectionCard(
+        SectionCard(
+          icon: '🌐',
+          title: s.languageTitle,
+          child: _LanguageSwitch(
+            selected: settings.language,
+            onChanged: (l) =>
+                store.updateSettings(settings.copyWith(language: l)),
+          ),
+        ),
+        SectionCard(
           icon: '💡',
-          title: '小贴士',
+          title: s.tips,
           child: Text(
-            '· 凌晨 3 点之前都算前一天。\n'
-            '· 点错了再点一下就能撤销。\n'
-            '· 已记录的睡眠时间，点一下可以修改。\n'
-            '· 每吃超 1 份，运动栏会多一个有氧 30 分钟的补偿任务。',
-            style: TextStyle(height: 1.7, color: AppColors.textSoft),
+            s.tipsBody,
+            style: const TextStyle(height: 1.7, color: AppColors.textSoft),
           ),
         ),
       ],
@@ -93,16 +169,80 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
+class _LanguageSwitch extends StatelessWidget {
+  final AppLanguage selected;
+  final ValueChanged<AppLanguage> onChanged;
+  const _LanguageSwitch({required this.selected, required this.onChanged});
+
+  static const _names = {AppLanguage.zh: '中文', AppLanguage.en: 'English'};
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.chip,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          for (final l in AppLanguage.values)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: l == selected,
+                child: GestureDetector(
+                  onTap: () => onChanged(l),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      color: l == selected
+                          ? AppColors.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(11),
+                      boxShadow: l == selected
+                          ? const [
+                              BoxShadow(
+                                color: AppColors.primaryDark,
+                                offset: Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      _names[l]!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        color: l == selected
+                            ? Colors.white
+                            : AppColors.textSoft,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
   final String title;
   final String subtitle;
-  final String value;
-  final VoidCallback onTap;
+  final String? value;
+  final Widget? trailing;
+  final VoidCallback? onTap;
   const _Row({
     required this.title,
     required this.subtitle,
-    required this.value,
-    required this.onTap,
+    this.value,
+    this.trailing,
+    this.onTap,
   });
 
   @override
@@ -134,20 +274,22 @@ class _Row extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.chip,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w900,
-                color: AppColors.primaryDark,
+          ?trailing,
+          if (value != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.chip,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                value!,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.primaryDark,
+                ),
               ),
             ),
-          ),
         ],
       ),
     ),

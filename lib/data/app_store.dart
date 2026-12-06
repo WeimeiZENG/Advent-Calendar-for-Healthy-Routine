@@ -7,6 +7,7 @@ import '../domain/cycle.dart';
 import '../domain/day.dart';
 import '../domain/day_record.dart';
 import '../domain/rules.dart';
+import '../domain/settings.dart';
 
 /// App 的全部数据：设置、当前周期、每天的打卡记录。保存在手机本地。
 class AppStore extends ChangeNotifier {
@@ -16,7 +17,7 @@ class AppStore extends ChangeNotifier {
 
   final SharedPreferencesAsync _prefs;
   final Map<Day, DayRecord> _records;
-  RuleSettings _settings;
+  AppSettings _settings;
   Cycle _cycle;
 
   /// 可替换的「现在」，方便测试。
@@ -54,10 +55,8 @@ class AppStore extends ChangeNotifier {
 
     final settingsJson = all[_settingsKey];
     final settings = settingsJson is String
-        ? RuleSettings.fromJson(
-            jsonDecode(settingsJson) as Map<String, Object?>,
-          )
-        : const RuleSettings();
+        ? AppSettings.fromJson(jsonDecode(settingsJson) as Map<String, Object?>)
+        : const AppSettings();
 
     // 第一次打开时，周期从今天开始。
     final startKey = all[_cycleStartKey];
@@ -73,8 +72,8 @@ class AppStore extends ChangeNotifier {
   }
 
   Day get today => Day.of(clock());
-  RuleSettings get settings => _settings;
-  Rules get rules => Rules(_settings);
+  AppSettings get settings => _settings;
+  Rules get rules => Rules(_settings.rules);
   Cycle get cycle => _cycle;
 
   DayRecord recordFor(Day day) => _records[day] ?? DayRecord.empty(day);
@@ -90,7 +89,7 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  Future<void> updateSettings(RuleSettings settings) async {
+  Future<void> updateSettings(AppSettings settings) async {
     _settings = settings;
     notifyListeners();
     await _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
