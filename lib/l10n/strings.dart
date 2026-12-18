@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/day_record.dart';
 import '../domain/meal_plan.dart';
+import '../domain/routine.dart';
 import '../domain/rules.dart';
 import '../domain/settings.dart';
 
@@ -224,12 +225,66 @@ class AppStrings {
   // ---------- 通知 ----------
   String get notificationChannel => _t('每晚提醒', 'Nightly reminder');
   String get notificationTitle => _t('该准备睡觉啦 😴', 'Time to wind down 😴');
-  String notificationBody(List<Habit> missing) => missing.isEmpty
-      ? _t('今天的打卡都完成啦，早点睡哦 🌙', 'All checked in today. Sleep well 🌙')
-      : _t(
-          '还没打卡：${missing.map(habit).join('、')}',
-          'Still to check in: ${missing.map(habit).join(', ')}',
-        );
+  String notificationBody(List<Habit> missing, [int routineLeft = 0]) {
+    final main = missing.isEmpty
+        ? _t('今天的打卡都完成啦，早点睡哦 🌙', 'All checked in today. Sleep well 🌙')
+        : _t(
+            '还没打卡：${missing.map(habit).join('、')}',
+            'Still to check in: ${missing.map(habit).join(', ')}',
+          );
+    if (routineLeft <= 0) return main;
+    return '$main\n${_t('睡前流程还差 $routineLeft 步', '$routineLeft wind-down step${routineLeft > 1 ? 's' : ''} left')}';
+  }
+
+  // ---------- 睡眠习惯 ----------
+  String routineStep(RoutineStep st) => switch (st) {
+    RoutineStep.sunlight => _t('晒太阳 15 分钟', 'Sunlight 15 min'),
+    RoutineStep.shower => _t('洗漱洗澡', 'Shower & wash up'),
+    RoutineStep.skincare => _t('护肤', 'Skincare'),
+    RoutineStep.journal => _t('写日记 · 计划明天', 'Journal & plan'),
+    RoutineStep.reading => _t('看书', 'Read a book'),
+  };
+  String routineStepHint(RoutineStep st) => switch (st) {
+    RoutineStep.sunlight => _t(
+      '白天任意时间，阴天也可以出去走走',
+      'Any time in the day, even on cloudy days',
+    ),
+    RoutineStep.shower => _t(
+      '热水澡或泡脚，帮助身体放松',
+      'A warm shower or foot soak helps you relax',
+    ),
+    RoutineStep.skincare => _t(
+      '慢慢来，当作睡前的小仪式',
+      'Take it slow, like a little ritual',
+    ),
+    RoutineStep.journal => _t(
+      '写写今天，想想明天要做什么、要带什么',
+      'Write about today, plan tomorrow and what to pack',
+    ),
+    RoutineStep.reading => _t('纸质书或墨水屏，不刷手机', 'Paper or e-ink, not your phone'),
+  };
+  String get sleepHabits => _t('睡眠习惯', 'Sleep habits');
+  String routineChip(int done, int total) =>
+      _t('🌙 睡前流程 $done/$total', '🌙 Wind-down $done/$total');
+  String get daytimeSection => _t('白天', 'Daytime');
+  String eveningSection(String from) =>
+      _t('睡前流程 · $from 开始', 'Wind-down · from $from');
+  String get routineNotCounted => _t(
+    '加分项：不影响睡眠达标，全部完成时日历上会有 🌙',
+    "Bonus: doesn't affect Sleep. Finish it all to get a 🌙 on the calendar",
+  );
+  String get routineDoneLegend => _t('🌙 睡前流程', '🌙 Wind-down');
+  String get sleepTipsTitle => _t('睡不着的时候', "Can't sleep?");
+  String get sleepTips => _t(
+    '· 床只用来睡觉：不在床上刷手机、追剧、吃零食。\n'
+        '· 躺下 20 分钟还睡不着，就起来做点平静的事，有困意再回床。\n'
+        '· 睡不着时别看时间，越看越紧张。\n'
+        '· 卧室保持暗和安静，温度 20～23°C，需要时用眼罩或耳塞。',
+    '· Bed is for sleep: no scrolling, shows or snacks in bed.\n'
+        "· Still awake after 20 minutes? Get up, do something calm, and come back when sleepy.\n"
+        "· Don't check the clock — it only adds stress.\n"
+        '· Keep the room dark, quiet and 20–23°C; use an eye mask or earplugs if needed.',
+  );
 }
 
 /// 把当前语言的文字提供给下面的所有界面。

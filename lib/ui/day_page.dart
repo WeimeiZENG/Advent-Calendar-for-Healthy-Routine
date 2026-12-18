@@ -4,6 +4,7 @@ import '../data/app_store.dart';
 import '../domain/day.dart';
 import '../domain/day_record.dart';
 import '../domain/meal_plan.dart';
+import '../domain/routine.dart';
 import '../domain/rules.dart';
 import '../l10n/strings.dart';
 import 'celebration.dart';
@@ -241,7 +242,117 @@ class DaySections extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          _RoutineChip(record: record, onTap: () => _openRoutine(context)),
         ],
+      ),
+    );
+  }
+
+  /// 睡眠习惯：白天晒太阳 + 睡前流程（加分项，不影响睡眠达标）。
+  Future<void> _openRoutine(BuildContext context) {
+    final colors = habitColors[Habit.sleep]!;
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => ListenableBuilder(
+        listenable: store,
+        builder: (ctx, _) {
+          final s = AppStrings.of(ctx);
+          final record = store.recordFor(day);
+          final bedtime = store.rules.settings.bedtimeTarget;
+
+          Widget tile(RoutineStep st) {
+            final at = st.suggestedTime(day, bedtime);
+            final hint = s.routineStepHint(st);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: TaskTile(
+                key: ValueKey('routine-${st.name}'),
+                emoji: st.emoji,
+                title: s.routineStep(st),
+                subtitle: at == null ? hint : '${formatTime(at)} · $hint',
+                done: record.didStep(st),
+                colors: colors,
+                onTap: () => _change(context, day, (r) => r.toggleStep(st)),
+              ),
+            );
+          }
+
+          Widget heading(String text) => Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 6),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textBrown,
+              ),
+            ),
+          );
+
+          final start = RoutineStep.evening.first.suggestedTime(day, bedtime)!;
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
+            ),
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8D3AE),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '🌙 ${s.sleepHabits}',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textBrown,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.routineNotCounted,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSoft,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    heading(s.daytimeSection),
+                    for (final st in RoutineStep.daytime) tile(st),
+                    heading(s.eveningSection(formatTime(start))),
+                    for (final st in RoutineStep.evening) tile(st),
+                    heading(s.sleepTipsTitle),
+                    Text(
+                      s.sleepTips,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        height: 1.6,
+                        color: AppColors.textBrown,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -545,6 +656,66 @@ class _ExerciseSwitch extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// 睡眠卡片底部的细长按钮：显示睡前流程进度，点开是完整的睡眠习惯。
+class _RoutineChip extends StatelessWidget {
+  final DayRecord record;
+  final VoidCallback onTap;
+  const _RoutineChip({required this.record, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final colors = habitColors[Habit.sleep]!;
+    final total = RoutineStep.evening.length;
+    final done = record.eveningStepsDone;
+    final all = record.eveningRoutineDone;
+    return Semantics(
+      button: true,
+      label: s.routineChip(done, total),
+      excludeSemantics: true,
+      child: Material(
+        color: all ? colors.light.withValues(alpha: 0.35) : AppColors.chip,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.routineChip(done, total),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: colors.dark,
+                    ),
+                  ),
+                ),
+                for (final st in RoutineStep.values)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 3),
+                    child: Opacity(
+                      opacity: record.didStep(st) ? 1 : 0.25,
+                      child: Text(
+                        st.emoji,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ),
+                Icon(Icons.chevron_right, size: 18, color: colors.dark),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -3,8 +3,10 @@ import 'package:xiaorizi/domain/day.dart';
 import 'package:xiaorizi/domain/day_record.dart';
 import 'package:xiaorizi/domain/meal_plan.dart';
 import 'package:xiaorizi/domain/reminder_plan.dart';
+import 'package:xiaorizi/domain/routine.dart';
 import 'package:xiaorizi/domain/rules.dart';
 import 'package:xiaorizi/domain/settings.dart';
+import 'package:xiaorizi/l10n/strings.dart';
 
 void main() {
   group('设置', () {
@@ -77,6 +79,86 @@ void main() {
         ),
         isEmpty,
       );
+    });
+  });
+
+  group('睡眠习惯', () {
+    final today = Day(2026, 12, 7);
+
+    test('睡前流程 4 步，从入睡时间前 60 分钟开始', () {
+      expect(RoutineStep.evening, [
+        RoutineStep.shower,
+        RoutineStep.skincare,
+        RoutineStep.journal,
+        RoutineStep.reading,
+      ]);
+      expect(RoutineStep.daytime, [RoutineStep.sunlight]);
+      const bed = ClockTime(22, 0);
+      expect(
+        RoutineStep.shower.suggestedTime(today, bed),
+        DateTime(2026, 12, 7, 21, 0),
+      );
+      expect(
+        RoutineStep.reading.suggestedTime(today, bed),
+        DateTime(2026, 12, 7, 21, 45),
+      );
+      expect(RoutineStep.sunlight.suggestedTime(today, bed), isNull);
+      // 入睡时间过了午夜：建议时间也落在凌晨（仍属于这一天）
+      expect(
+        RoutineStep.reading.suggestedTime(today, const ClockTime(0, 30)),
+        DateTime(2026, 12, 8, 0, 15),
+      );
+    });
+
+    test('点一下完成、再点撤销；4 步全做完才算睡前流程完成', () {
+      var r = DayRecord.empty(today);
+      expect(r.eveningStepsDone, 0);
+      r = r.toggleStep(RoutineStep.sunlight);
+      expect(r.eveningStepsDone, 0);
+      for (final s in RoutineStep.evening) {
+        expect(r.eveningRoutineDone, isFalse);
+        r = r.toggleStep(s);
+      }
+      expect(r.eveningRoutineDone, isTrue);
+      r = r.toggleStep(RoutineStep.journal);
+      expect(r.didStep(RoutineStep.journal), isFalse);
+      expect(r.eveningStepsDone, 3);
+    });
+
+    test('不影响睡眠和四项达标', () {
+      var r = DayRecord.empty(today);
+      for (final s in RoutineStep.values) {
+        r = r.toggleStep(s);
+      }
+      const rules = Rules(RuleSettings());
+      expect(rules.doneHabits(r), isEmpty);
+      expect(r.isEmpty, isFalse);
+    });
+
+    test('JSON 往返；旧记录没有 routine 字段；不认识的步骤忽略', () {
+      final r = DayRecord.empty(today)
+          .toggleStep(RoutineStep.reading)
+          .toggleStep(RoutineStep.shower);
+      final back = DayRecord.fromJson(r.toJson());
+      expect(back.routine, {RoutineStep.shower, RoutineStep.reading});
+      final json = r.toJson()..remove('routine');
+      expect(DayRecord.fromJson(json).routine, isEmpty);
+      final odd = r.toJson()..['routine'] = ['shower', 'meditate'];
+      expect(DayRecord.fromJson(odd).routine, {RoutineStep.shower});
+    });
+
+    test('提醒里带上睡前流程还差几步', () {
+      final r = DayRecord.empty(today).toggleStep(RoutineStep.shower);
+      final plan = planReminders(
+        now: DateTime(2026, 12, 7, 20, 0),
+        settings: const AppSettings(),
+        recordFor: (d) => d == today ? r : DayRecord.empty(d),
+      );
+      expect(plan.first.routineLeft, 3);
+      expect(plan[1].routineLeft, 4);
+      const zh = AppStrings(AppLanguage.zh);
+      expect(zh.notificationBody(const [Habit.diet], 3), '还没打卡：饮食\n睡前流程还差 3 步');
+      expect(zh.notificationBody(const [Habit.diet], 0), '还没打卡：饮食');
     });
   });
 }

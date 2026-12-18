@@ -1,5 +1,6 @@
 import 'day.dart';
 import 'meal_plan.dart';
+import 'routine.dart';
 
 /// 基础运动方块的类型。
 enum ExerciseType {
@@ -40,6 +41,9 @@ class DayRecord {
   /// 已完成的补偿方块数量（不会超过 overeatCount）。
   final int compensationDone;
 
+  // 睡眠习惯（加分项，不影响达标）
+  final Set<RoutineStep> routine;
+
   DayRecord({
     required this.day,
     this.bedtime,
@@ -50,7 +54,9 @@ class DayRecord {
     this.baseExerciseChoice,
     this.baseExerciseDone = false,
     int compensationDone = 0,
-  }) : eaten = Set.unmodifiable(eaten.intersection(allPortionIds)),
+    Set<RoutineStep> routine = const {},
+  }) : routine = Set.unmodifiable(routine),
+       eaten = Set.unmodifiable(eaten.intersection(allPortionIds)),
        overeatCount = overeatCount < 0 ? 0 : overeatCount,
        compensationDone = compensationDone.clamp(
          0,
@@ -77,6 +83,18 @@ class DayRecord {
     eaten: isEaten(p) ? (eaten.toSet()..remove(p.id)) : {...eaten, p.id},
   );
 
+  bool didStep(RoutineStep s) => routine.contains(s);
+
+  DayRecord toggleStep(RoutineStep s) => copyWith(
+    routine: didStep(s) ? (routine.toSet()..remove(s)) : {...routine, s},
+  );
+
+  /// 睡前流程完成了几步。
+  int get eveningStepsDone => RoutineStep.evening.where(didStep).length;
+
+  /// 睡前流程全部完成（日历显示 🌙）。
+  bool get eveningRoutineDone => eveningStepsDone == RoutineStep.evening.length;
+
   /// 内容是否为空（没有任何打卡）。
   bool get isEmpty =>
       bedtime == null &&
@@ -85,7 +103,8 @@ class DayRecord {
       !noSugar &&
       overeatCount == 0 &&
       baseExerciseChoice == null &&
-      !baseExerciseDone;
+      !baseExerciseDone &&
+      routine.isEmpty;
 
   DayRecord copyWith({
     DateTime? Function()? bedtime,
@@ -96,6 +115,7 @@ class DayRecord {
     ExerciseType? Function()? baseExerciseChoice,
     bool? baseExerciseDone,
     int? compensationDone,
+    Set<RoutineStep>? routine,
   }) => DayRecord(
     day: day,
     bedtime: bedtime != null ? bedtime() : this.bedtime,
@@ -108,6 +128,7 @@ class DayRecord {
         : this.baseExerciseChoice,
     baseExerciseDone: baseExerciseDone ?? this.baseExerciseDone,
     compensationDone: compensationDone ?? this.compensationDone,
+    routine: routine ?? this.routine,
   );
 
   Map<String, Object?> toJson() => {
@@ -120,6 +141,10 @@ class DayRecord {
     'baseExerciseChoice': baseExerciseChoice?.name,
     'baseExerciseDone': baseExerciseDone,
     'compensationDone': compensationDone,
+    'routine': [
+      for (final s in RoutineStep.values)
+        if (routine.contains(s)) s.name,
+    ],
   };
 
   factory DayRecord.fromJson(Map<String, Object?> json) {
@@ -138,6 +163,11 @@ class DayRecord {
           : ExerciseType.values.byName(choice),
       baseExerciseDone: json['baseExerciseDone'] as bool? ?? false,
       compensationDone: json['compensationDone'] as int? ?? 0,
+      routine: {
+        for (final name
+            in (json['routine'] as List?)?.cast<String>() ?? const <String>[])
+          ?RoutineStep.values.asNameMap()[name],
+      },
     );
   }
 }

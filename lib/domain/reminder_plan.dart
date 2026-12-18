@@ -1,5 +1,6 @@
 import 'day.dart';
 import 'day_record.dart';
+import 'routine.dart';
 import 'rules.dart';
 import 'settings.dart';
 
@@ -11,7 +12,10 @@ class PlannedReminder {
   /// 到提醒时还没完成的项目（不含睡眠：提醒本身就是叫你去睡觉）。
   final List<Habit> missing;
 
-  const PlannedReminder(this.id, this.at, this.missing);
+  /// 睡前流程还差几步。
+  final int routineLeft;
+
+  const PlannedReminder(this.id, this.at, this.missing, [this.routineLeft = 0]);
 }
 
 /// 计划接下来 [days] 天的晚间提醒。
@@ -39,6 +43,8 @@ List<PlannedReminder> planReminders({
               .missingHabits(recordFor(today.addDays(i)))
               .where((h) => h != Habit.sleep)
               .toList(),
+          RoutineStep.evening.length -
+              recordFor(today.addDays(i)).eveningStepsDone,
         ),
   ];
 }

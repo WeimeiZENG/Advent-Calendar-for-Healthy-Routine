@@ -5,6 +5,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:xiaorizi/data/app_store.dart';
 import 'package:xiaorizi/domain/day.dart';
 import 'package:xiaorizi/domain/meal_plan.dart';
+import 'package:xiaorizi/domain/routine.dart';
+import 'package:xiaorizi/domain/settings.dart';
 import 'package:xiaorizi/main.dart';
 import 'package:xiaorizi/ui/calendar_page.dart';
 
@@ -154,5 +156,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.settings.reminderEnabled, isFalse);
     expect(find.text('提醒时间'), findsNothing);
+  });
+
+  testWidgets('睡前流程：打开、点方块、日历出现月亮', (tester) async {
+    final store = await pumpApp(tester);
+    expect(find.text('🌙 睡前流程 0/4'), findsOneWidget);
+    await tester.tap(find.text('🌙 睡前流程 0/4'));
+    await tester.pumpAndSettle();
+    expect(find.text('睡前流程 · 21:00 开始'), findsOneWidget);
+    expect(find.text('睡不着的时候'), findsOneWidget);
+    expect(find.text('21:00 · 热水澡或泡脚，帮助身体放松'), findsOneWidget);
+    for (final s in RoutineStep.values) {
+      await tester.tap(find.byKey(ValueKey('routine-${s.name}')));
+      await tester.pumpAndSettle();
+    }
+    final r = store.recordFor(Day(2026, 12, 7));
+    expect(r.eveningRoutineDone, isTrue);
+    expect(r.didStep(RoutineStep.sunlight), isTrue);
+    // 不算睡眠达标，也不会弹庆祝
+    expect(store.rules.sleepDone(r), isFalse);
+    expect(find.text('⭐ 今天全部完成！'), findsNothing);
+    Navigator.of(tester.element(find.text('睡不着的时候'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('🌙 睡前流程 4/4'), findsOneWidget);
+    await tester.tap(find.text('日历'));
+    await tester.pumpAndSettle();
+    expect(find.text('🌙'), findsOneWidget);
+  });
+
+  testWidgets('英文下睡前流程不溢出', (tester) async {
+    final store = await pumpApp(tester);
+    await store.updateSettings(
+      store.settings.copyWith(language: AppLanguage.en),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('🌙 Wind-down 0/4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wind-down · from 21:00'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

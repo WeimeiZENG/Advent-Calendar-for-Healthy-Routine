@@ -156,7 +156,7 @@ class ReminderService {
           notificationDetails: details,
           androidScheduleMode: mode,
           title: s.notificationTitle,
-          body: s.notificationBody(r.missing),
+          body: s.notificationBody(r.missing, r.routineLeft),
         );
       }
       _lastError = null;

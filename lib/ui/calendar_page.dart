@@ -144,14 +144,15 @@ class _Legend extends StatelessWidget {
               ),
             ],
           ),
-        Text(
-          s.allDoneLegend,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textSoft,
+        for (final label in [s.allDoneLegend, s.routineDoneLegend])
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSoft,
+            ),
           ),
-        ),
       ],
     );
   }
@@ -226,6 +227,12 @@ class _DayCell extends StatelessWidget {
               ],
             ),
           ),
+          if (record.eveningRoutineDone)
+            const Positioned(
+              top: -7,
+              left: -5,
+              child: Text('🌙', style: TextStyle(fontSize: 13)),
+            ),
           if (star)
             const Positioned(
               top: -7,
